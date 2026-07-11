@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../core/theme.dart';
 import '../providers/auth_provider.dart';
 import '../providers/bill_provider.dart';
 import 'calculator_tab.dart';
@@ -20,8 +19,8 @@ class _HomeShellState extends State<HomeShell> {
 
   final List<Widget> _tabs = [
     const CalculatorTab(),
-    const DeviceTrackerTab(),
     const HistoryTab(),
+    const DeviceTrackerTab(),
     const ProfileTab(),
   ];
 
@@ -47,28 +46,28 @@ class _HomeShellState extends State<HomeShell> {
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
           child: Container(
-            height: 72,
+            height: 68,
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F5F9).withOpacity(0.95),
-              borderRadius: BorderRadius.circular(30),
+              color: const Color(0xFFECEFF1),
+              borderRadius: BorderRadius.circular(34),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.04),
-                  blurRadius: 16,
+                  blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
               ],
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildNavItem(0, Icons.calculate, 'Calc'),
-                _buildNavItem(1, Icons.equalizer, 'Devices'),
-                _buildNavItem(2, Icons.receipt_long, 'History'),
-                _buildNavItem(3, Icons.person, 'Profile'),
+                _buildNavItem(0, Icons.calculate_outlined, 'Calc'),
+                _buildNavItem(1, Icons.sensors_rounded, 'Predict'),
+                _buildNavItem(2, Icons.graphic_eq_rounded, 'Devices'),
+                _buildNavItem(3, Icons.person_outline_rounded, 'Profile'),
               ],
             ),
           ),
@@ -85,34 +84,24 @@ class _HomeShellState extends State<HomeShell> {
           _currentIndex = index;
         });
       },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected ? AppTheme.primaryDark : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              color: isSelected ? Colors.white : AppTheme.textLight,
-              size: 24,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            icon,
+            color: isSelected ? Colors.black : Colors.grey.shade500,
+            size: 24,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: TextStyle(
+              color: isSelected ? Colors.black : Colors.grey.shade500,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+              fontSize: 10,
             ),
-            if (isSelected) ...[
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
-              ),
-            ]
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

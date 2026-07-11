@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "276457120779",
+    "project_id": "namma-eb",
+    "storage_bucket": "namma-eb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:276457120779:android:1b4f2967770aedccd2930e",
+        "android_client_info": {
+          "package_name": "com.nammaeb.namma_eb"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD3omhrnOuImGq5aSspGluLbb4uaYAyxR8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

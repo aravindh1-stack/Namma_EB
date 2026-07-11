@@ -57,180 +57,352 @@ class _DeviceTrackerTabState extends State<DeviceTrackerTab> {
     final totalCost = _estimatedCost;
 
     return Scaffold(
-      body: Column(
-        children: [
-          // Dark Header
-          Container(
-            width: double.infinity,
-            decoration: const BoxDecoration(
-              gradient: AppTheme.headerGradient,
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(36),
-                bottomRight: Radius.circular(36),
-              ),
-            ),
-            padding: EdgeInsets.fromLTRB(24, statusBarHeight + 20, 24, 28),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.flash_on, color: Colors.white, size: 28),
-                    const SizedBox(width: 8),
-                    const Text('Namma ', style: TextStyle(fontSize: 22, color: Colors.white)),
-                    const Text('EB', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white)),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text('TN PowerCalc', style: TextStyle(fontSize: 12, color: Colors.white.withOpacity(0.6))),
-              ],
-            ),
-          ),
-
-          // Scrollable Appliance List
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(20.0),
-              children: [
-                const Text(
-                  'Device Cost Tracker',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppTheme.textDark),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Find out which appliance is eating your electricity!\n(Per billing cycle - 60 Days)',
-                  style: TextStyle(fontSize: 14, color: AppTheme.textLight, height: 1.4),
-                ),
-                const SizedBox(height: 20),
-
-                // Cards list
-                ...List.generate(_appliances.length, (index) {
-                  final app = _appliances[index];
-                  final appUnits = app.calculateUnitsForBillingCycle(_billingCycleDays);
-
-                  IconData appIcon = Icons.ac_unit_rounded;
-                  if (app.name.contains('Fridge')) {
-                    appIcon = Icons.kitchen_rounded;
-                  } else if (app.name.contains('Heater')) {
-                    appIcon = Icons.water_drop_rounded;
-                  } else if (app.name.contains('TV')) {
-                    appIcon = Icons.tv_rounded;
-                  }
-
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: AppTheme.premiumShadow,
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: AppTheme.inputBg,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(appIcon, color: AppTheme.primaryNavy, size: 24),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(app.name, style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.textDark, fontSize: 16)),
-                              const SizedBox(height: 4),
-                              Text('${appUnits.toStringAsFixed(0)} Units est.', style: const TextStyle(fontSize: 12, color: AppTheme.textLight, fontWeight: FontWeight.w500)),
-                            ],
-                          ),
-                        ),
-
-                        // Hours counter
-                        Row(
-                          children: [
-                            GestureDetector(
-                              onTap: () => _decrementHours(index),
-                              child: Container(
-                                padding: const EdgeInsets.all(6),
-                                decoration: BoxDecoration(
-                                  border: Border.all(color: Colors.grey.shade300),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(Icons.remove, size: 16, color: AppTheme.textDark),
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                              child: Column(
-                                children: [
-                                  Text(
-                                    app.hoursPerDay.toString().padLeft(2, '0'),
-                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.textDark),
-                                  ),
-                                  const Text('hrs', style: TextStyle(fontSize: 10, color: AppTheme.textLight)),
-                                ],
-                              ),
-                            ),
-                            GestureDetector(
-                              onTap: () => _incrementHours(index),
-                              child: Container(
-                                padding: const EdgeInsets.all(6),
-                                decoration: BoxDecoration(
-                                  border: Border.all(color: Colors.grey.shade300),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(Icons.add, size: 16, color: AppTheme.textDark),
-                              ),
-                            ),
-                          ],
-                        )
-                      ],
-                    ),
-                  );
-                }),
-
-                const SizedBox(height: 20),
-
-                // Total summary estimation box (matches screen exactly)
-                Container(
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryDark,
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
+      backgroundColor: AppTheme.primaryNavy,
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: AppTheme.headerGradient,
+        ),
+        child: Column(
+          children: [
+            // Dark Header Section
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.fromLTRB(24, statusBarHeight + 20, 24, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      const Icon(
+                        Icons.flash_on_rounded,
+                        color: Colors.white,
+                        size: 28,
+                      ),
+                      const SizedBox(width: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          const Row(
                             children: [
-                              const Text('TOTAL DEVICES ESTIMATE', style: TextStyle(color: Colors.white60, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1.0)),
-                              const SizedBox(height: 6),
-                              Text('${totalUnits.toStringAsFixed(0)} Units', style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+                              Text(
+                                'Namma ',
+                                style: TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w400,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              Text(
+                                'EB',
+                                style: TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
                             ],
                           ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              const Text('ESTIMATED COST', style: TextStyle(color: Colors.white60, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1.0)),
-                              const SizedBox(height: 6),
-                              Text('₹ ${totalCost.toStringAsFixed(1)}', style: const TextStyle(color: AppTheme.orangePremium, fontSize: 24, fontWeight: FontWeight.bold)),
-                            ],
+                          Text(
+                            'TN PowerCalc',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.white.withOpacity(0.6),
+                              letterSpacing: 0.5,
+                            ),
                           ),
                         ],
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 24),
-              ],
+                  const SizedBox(height: 20),
+                  // Rates Synced Badge
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.white.withOpacity(0.2), width: 1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: const BoxDecoration(
+                            color: AppTheme.greenCharge,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'Rates Synced: Govt Tariff 2024',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+
+            // White Main Content Sheet
+            Expanded(
+              child: Container(
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(32),
+                    topRight: Radius.circular(32),
+                  ),
+                ),
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(32),
+                    topRight: Radius.circular(32),
+                  ),
+                  child: ListView(
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+                    children: [
+                      const Text(
+                        'Device Cost Tracker',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.textDark,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Find out which appliance is eating your electricity!\n(Per billing cycle - 60 Days)',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppTheme.textLight,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+
+                      // Appliance Items List
+                      ...List.generate(_appliances.length, (index) {
+                        final app = _appliances[index];
+
+                        IconData appIcon = Icons.ac_unit_rounded;
+                        Color iconColor = Colors.blue;
+                        if (app.name.contains('Fridge')) {
+                          appIcon = Icons.thermostat_rounded;
+                          iconColor = Colors.indigoAccent;
+                        } else if (app.name.contains('Heater')) {
+                          appIcon = Icons.fireplace_rounded;
+                          iconColor = Colors.redAccent;
+                        } else if (app.name.contains('TV')) {
+                          appIcon = Icons.tv_rounded;
+                          iconColor = Colors.grey.shade700;
+                        }
+
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 16),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          padding: const EdgeInsets.all(16),
+                          child: Row(
+                            children: [
+                              // Icon wrapper
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  appIcon,
+                                  color: iconColor,
+                                  size: 24,
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      app.name,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: AppTheme.textDark,
+                                        fontSize: 15,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'Hours / day',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: Colors.grey.shade400,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              // Controls
+                              Row(
+                                children: [
+                                  GestureDetector(
+                                    onTap: () => _decrementHours(index),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: Colors.grey.shade200,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.remove,
+                                        size: 14,
+                                        color: AppTheme.textDark,
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    width: 38,
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      app.hoursPerDay.toString().padLeft(2, '0'),
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppTheme.textDark,
+                                      ),
+                                    ),
+                                  ),
+                                  GestureDetector(
+                                    onTap: () => _incrementHours(index),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: Colors.grey.shade200,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.add,
+                                        size: 14,
+                                        color: AppTheme.textDark,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+
+                      const SizedBox(height: 12),
+
+                      // Dashed Divider
+                      Row(
+                        children: List.generate(40, (index) {
+                          return Expanded(
+                            child: Container(
+                              margin: const EdgeInsets.symmetric(horizontal: 2),
+                              height: 1.5,
+                              color: Colors.grey.shade300,
+                            ),
+                          );
+                        }),
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      // Bottom Dark Estimate Card
+                      Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0F172A),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        padding: const EdgeInsets.all(20),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'TOTAL DEVICES ESTIMATE',
+                                  style: TextStyle(
+                                    color: Colors.white54,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                                  textBaseline: TextBaseline.alphabetic,
+                                  children: [
+                                    Text(
+                                      totalUnits.toStringAsFixed(0),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 28,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    const Text(
+                                      'Units',
+                                      style: TextStyle(
+                                        color: Colors.white60,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                const Text(
+                                  'COST',
+                                  style: TextStyle(
+                                    color: Colors.white54,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  '₹ ${totalCost.toStringAsFixed(1)}',
+                                  style: const TextStyle(
+                                    color: Color(0xFF10B981),
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

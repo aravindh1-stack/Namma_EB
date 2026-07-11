@@ -52,7 +52,10 @@ class _HistoryTabState extends State<HistoryTab> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.flash_on, color: Colors.white, size: 28),
+                    Image.asset(
+                      'assets/images/logo.png',
+                      height: 28,
+                    ),
                     const SizedBox(width: 8),
                     const Text('Namma ', style: TextStyle(fontSize: 22, color: Colors.white)),
                     const Text('EB', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white)),

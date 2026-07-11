@@ -101,7 +101,10 @@ class _CalculatorTabState extends State<CalculatorTab> with SingleTickerProvider
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.flash_on, color: Colors.white, size: 28),
+                      Image.asset(
+                        'assets/images/logo.png',
+                        height: 28,
+                      ),
                       const SizedBox(width: 8),
                       const Text(
                         'Namma ',

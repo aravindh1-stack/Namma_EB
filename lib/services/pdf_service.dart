@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import 'package:share_plus/share_plus.dart';
 import '../models/bill_model.dart';
 
 class PdfService {
@@ -96,10 +97,13 @@ class PdfService {
                 pw.Text('Tariff Slab Breakdown:',
                     style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
                 pw.SizedBox(height: 8),
-                ...bill.breakDownLines.map((line) => pw.Padding(
-                      padding: const pw.EdgeInsets.symmetric(vertical: 4),
-                      child: pw.Text(line, style: const pw.TextStyle(fontSize: 12, color: PdfColors.grey800)),
-                    )),
+                ...bill.breakDownLines.map((line) {
+                  final cleanedLine = line.replaceAll('₹', 'Rs.');
+                  return pw.Padding(
+                    padding: const pw.EdgeInsets.symmetric(vertical: 4),
+                    child: pw.Text(cleanedLine, style: const pw.TextStyle(fontSize: 12, color: PdfColors.grey800)),
+                  );
+                }),
 
                 pw.Divider(height: 32, thickness: 1, color: PdfColors.grey400),
 
@@ -138,9 +142,15 @@ class PdfService {
 
   static Future<void> shareBill(BillModel bill) async {
     final pdfBytes = await generateBillPdf(bill);
-    await Printing.sharePdf(
-      bytes: pdfBytes,
-      filename: 'Namma_EB_Bill_${bill.id.substring(0, 6)}.pdf',
+    final file = XFile.fromData(
+      pdfBytes,
+      mimeType: 'application/pdf',
+      name: 'Namma_EB_Bill_${bill.id.substring(0, 6)}.pdf',
+    );
+    await Share.shareXFiles(
+      [file],
+      subject: 'Namma EB Bill Receipt',
+      text: 'Here is my electricity bill receipt from Namma EB.',
     );
   }
 }
